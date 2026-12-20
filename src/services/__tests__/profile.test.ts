@@ -45,6 +45,25 @@ describe('profile service', () => {
     })
   })
 
+  it('falls back to default parentsNo and contactNo when empty strings are provided', () => {
+    const input: StudentProfile = {
+      name: '  Some Name  ',
+      uid: '  UID123  ',
+      parentsNo: '',
+      contactNo: '',
+    }
+
+    const saved = saveProfile(input)
+
+    // Empty strings should be replaced by defaults
+    expect(saved.parentsNo).toBe(DEFAULT_PROFILE.parentsNo)
+    expect(saved.contactNo).toBe(DEFAULT_PROFILE.contactNo)
+
+    const raw = JSON.parse(localStorage.getItem(PROFILE_KEY) ?? '{}')
+    expect(raw.parentsNo).toBe(DEFAULT_PROFILE.parentsNo)
+    expect(raw.contactNo).toBe(DEFAULT_PROFILE.contactNo)
+  })
+
   it('updates stored leaves with the new name and uid', () => {
     // First, create a dummy leave record directly in storage
     const dummyLeave = {
