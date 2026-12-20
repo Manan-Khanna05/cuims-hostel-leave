@@ -21,7 +21,7 @@ export function getProfile(): StudentProfile {
     const raw = localStorage.getItem(PROFILE_KEY)
     if (!raw) return { ...DEFAULT_PROFILE }
     const parsed = JSON.parse(raw) as Partial<StudentProfile>
-    // Merge so a partially-written profile still yields every field.
+    // Merge so a partially‑written profile still yields every field.
     return { ...DEFAULT_PROFILE, ...parsed }
   } catch {
     return { ...DEFAULT_PROFILE }
@@ -31,13 +31,17 @@ export function getProfile(): StudentProfile {
 /**
  * Persists the profile and rewrites the identity carried on every stored
  * leave, so the Previous Leave list shows one consistent student throughout.
+ *
+ * Empty `parentsNo` or `contactNo` values are replaced with the defaults from
+ * `DEFAULT_PROFILE`. This mirrors the behaviour for `name` and `uid` where a
+ * trimmed empty string falls back to the default.
  */
 export function saveProfile(profile: StudentProfile): StudentProfile {
   const next: StudentProfile = {
     name: profile.name.trim() || DEFAULT_PROFILE.name,
     uid: profile.uid.trim() || DEFAULT_PROFILE.uid,
-    parentsNo: profile.parentsNo.trim(),
-    contactNo: profile.contactNo.trim(),
+    parentsNo: profile.parentsNo.trim() || DEFAULT_PROFILE.parentsNo,
+    contactNo: profile.contactNo.trim() || DEFAULT_PROFILE.contactNo,
   }
 
   try {
